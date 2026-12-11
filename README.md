@@ -164,7 +164,15 @@ Unit tests that need no bench:
 python -m unittest -v hr_requests.tests.test_overtime
 ```
 
-The Frappe tests need a site with ERPNext and HRMS:
+The Frappe tests need a test site with ERPNext and HRMS. They make their own records (`_Test Company`
+and so on), so use a site for testing only. On a new site, allow tests and run ERPNext's test setup once:
+
+```bash
+bench --site <site> set-config allow_tests true
+bench --site <site> execute erpnext.setup.utils.before_tests
+```
+
+Then:
 
 ```bash
 bench --site <site> run-tests --module hr_requests.tests.test_requests

@@ -5,6 +5,7 @@
 bench --site <site> run-tests --module hr_requests.tests.test_requests"""
 
 from datetime import timedelta
+from unittest.mock import patch
 
 import frappe
 from erpnext.setup.doctype.employee.test_employee import make_employee
@@ -14,9 +15,22 @@ from frappe.utils import add_days, getdate, today
 
 from hr_requests import approval, install, wfh
 
+# Test records the setUp needs (the runner makes them before the tests).
+test_dependencies = ["Company", "Employee"]
+
 COMPANY = "_Test Company"
 EMPLOYEE_USER = "hr_req_employee@example.com"
 MANAGER_USER = "hr_req_manager@example.com"
+HOLIDAY_LIST = "_HR Requests Test No Holidays"
+
+
+def no_holidays():
+	"""A Holiday List with no holidays around today. With none on the employee, the company's default
+	list applies, and its weekly offs would make the day counts depend on the weekday the tests run."""
+	if not frappe.db.exists("Holiday List", HOLIDAY_LIST):
+		frappe.get_doc({"doctype": "Holiday List", "holiday_list_name": HOLIDAY_LIST,
+			"from_date": add_days(today(), -400), "to_date": add_days(today(), 400)}).insert()  # fmt: skip
+	return HOLIDAY_LIST
 
 
 def clear_workflow_cache():
@@ -36,7 +50,7 @@ class TestRequests(FrappeTestCase):
 		frappe.set_user("Administrator")
 		self.employee = make_employee(EMPLOYEE_USER, company=COMPANY)
 		self.manager = make_employee(MANAGER_USER, company=COMPANY)
-		frappe.db.set_value("Employee", self.employee, {"reports_to": self.manager, "holiday_list": None,
+		frappe.db.set_value("Employee", self.employee, {"reports_to": self.manager, "holiday_list": no_holidays(),
 			"default_shift": None})  # fmt: skip
 		for doctype in (*approval.DOCTYPES, "Attendance"):
 			frappe.db.delete(doctype, {"employee": self.employee})
@@ -156,7 +170,8 @@ class TestRequests(FrappeTestCase):
 		# Yesterday (was Absent) and today; the days to come wait for mark_due.
 		self.assertEqual([(getdate(r.attendance_date), r.status) for r in marked],
 			[(getdate(yesterday), wfh.STATUS), (getdate(today()), wfh.STATUS)])  # fmt: skip
-		wfh.mark_due()  # nothing new today
+		with patch.object(frappe.db, "commit"):  # mark_due commits; keep the test's rollback working
+			wfh.mark_due()  # nothing new today
 		self.assertEqual(frappe.db.count("Attendance", {wfh.REQUEST_FIELD: doc.name, "docstatus": 1}), 2)
 
 		doc.reload()
