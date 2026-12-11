@@ -125,7 +125,7 @@ user can read, so User Permissions apply.
 On the bench (the app needs HRMS installed on the site):
 
 ```bash
-bench get-app https://github.com/t1nk333r/hr_requests
+bench get-app https://github.com/AbdulrahmanAloqayli-nss/hr_requests
 ```
 
 ```bash
