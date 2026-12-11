@@ -40,17 +40,19 @@ Draft --Send for Approval--> Pending Manager --Approve--> Approved (submitted)
   or HR User, and they get a notification.
 - The manager approves or rejects with the buttons on the form, through their own Employee role. HR
   (HR Manager, HR User, System Manager) can decide a request in either Pending state. Nobody can approve
-  their own request.
+  or reject their own request, but a manager or HR can decide a request they filed for someone else.
 - After Send for Approval, only HR can change what the manager is approving. That is the employee, the
   dates or times and the reason. The server checks this, so a REST or mobile save is checked too.
 - A **rejected** request is closed (docstatus 2, like a cancelled one). The employee can then send a new
   request for the same days.
+- A **cancelled** request (HR cancels an approved one) shows **Cancelled**.
 - The employee gets a notification when the request is approved, rejected or cancelled.
 
 All notifications are in-app (the bell) and never emailed.
 
 The workflows are named **Overtime Request Approval** and **Work From Home Request Approval**. They are
-made on install. After that the app leaves them alone, so changes HR makes in **Workflow** stay.
+made on install. After that the app leaves them alone, so changes HR makes in **Workflow** stay. An
+update can still add what a new version needs, such as the Cancelled state; it says so in its patch.
 
 ## Overtime Request
 
@@ -117,7 +119,7 @@ user can read, so User Permissions apply.
 
 | Role | Can |
 | --- | --- |
-| Employee | Create, read and edit their own requests (HRMS's User Permission on Employee limits them to their own), and send them for approval. A manager approves or rejects through the share they get. |
+| Employee | Create, read and edit their own requests, and send them for approval. A manager approves or rejects through the share they get, and sees only the requests sent to them, not their team's unsent drafts (the app limits this; HRMS's User Permission on Employee alone would let a manager see their whole team). |
 | HR User, HR Manager, System Manager | Everything, including deciding Pending HR requests and changing sent requests. |
 
 ## Install
@@ -167,10 +169,12 @@ Unit tests that need no bench:
 python -m unittest -v hr_requests.tests.test_overtime
 ```
 
-The Frappe tests need a site with ERPNext and HRMS:
+The Frappe tests need a test site with ERPNext and HRMS. They make their own records (`_Test Company`
+and so on), so use a site for testing only:
 
 ```bash
-bench --site <site> run-tests --module hr_requests.tests.test_requests
+bench --site <site> set-config allow_tests true
+bench --site <site> run-tests --app hr_requests
 ```
 
 Arabic translations are in `hr_requests/translations/ar.csv`.
