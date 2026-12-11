@@ -21,3 +21,6 @@ scheduler_events = {
 	# Requests the manager left waiting too long go to HR (approval.escalate).
 	"daily": ["hr_requests.approval.escalate"],
 }
+
+# A fresh test site needs the setup wizard done before ERPNext's test records can be made.
+before_tests = "hr_requests.tests.setup.before_tests"

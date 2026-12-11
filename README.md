@@ -158,6 +158,9 @@ stays.
 
 ## Development
 
+GitHub Actions (`.github/workflows/tests.yml`) runs both kinds of test on every push and pull
+request. The Frappe tests run on a fresh Frappe 15 site with ERPNext and HRMS.
+
 Unit tests that need no bench:
 
 ```bash
@@ -165,17 +168,11 @@ python -m unittest -v hr_requests.tests.test_overtime
 ```
 
 The Frappe tests need a test site with ERPNext and HRMS. They make their own records (`_Test Company`
-and so on), so use a site for testing only. On a new site, allow tests and run ERPNext's test setup once:
+and so on), so use a site for testing only:
 
 ```bash
 bench --site <site> set-config allow_tests true
-bench --site <site> execute erpnext.setup.utils.before_tests
-```
-
-Then:
-
-```bash
-bench --site <site> run-tests --module hr_requests.tests.test_requests
+bench --site <site> run-tests --app hr_requests
 ```
 
 Arabic translations are in `hr_requests/translations/ar.csv`.

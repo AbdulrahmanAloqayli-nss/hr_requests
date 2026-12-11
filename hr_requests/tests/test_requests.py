@@ -15,22 +15,21 @@ from frappe.utils import add_days, getdate, today
 
 from hr_requests import approval, install, wfh
 
-# Test records the setUp needs (the runner makes them before the tests).
+# Frappe makes these test records (with what they need) before the tests run.
 test_dependencies = ["Company", "Employee"]
 
 COMPANY = "_Test Company"
 EMPLOYEE_USER = "hr_req_employee@example.com"
 MANAGER_USER = "hr_req_manager@example.com"
-HOLIDAY_LIST = "_HR Requests Test No Holidays"
 
 
 def no_holidays():
-	"""A Holiday List with no holidays around today. With none on the employee, the company's default
-	list applies, and its weekly offs would make the day counts depend on the weekday the tests run."""
-	if not frappe.db.exists("Holiday List", HOLIDAY_LIST):
-		frappe.get_doc({"doctype": "Holiday List", "holiday_list_name": HOLIDAY_LIST,
-			"from_date": add_days(today(), -400), "to_date": add_days(today(), 400)}).insert()  # fmt: skip
-	return HOLIDAY_LIST
+	"""A Holiday List with no holidays, so every day is a working day whatever the company's list says."""
+	name = "_HR Requests No Holidays"
+	if not frappe.db.exists("Holiday List", name):
+		frappe.get_doc({"doctype": "Holiday List", "holiday_list_name": name, "from_date": add_days(today(), -400),
+			"to_date": add_days(today(), 400)}).insert()  # fmt: skip
+	return name
 
 
 def clear_workflow_cache():
