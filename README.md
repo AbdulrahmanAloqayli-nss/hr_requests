@@ -158,6 +158,9 @@ stays.
 
 ## Development
 
+GitHub Actions (`.github/workflows/tests.yml`) runs both kinds of test on every push and pull
+request. The Frappe tests run on a fresh Frappe 15 site with ERPNext and HRMS.
+
 Unit tests that need no bench:
 
 ```bash
