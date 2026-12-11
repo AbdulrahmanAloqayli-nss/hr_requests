@@ -14,9 +14,21 @@ from frappe.utils import add_days, getdate, today
 
 from hr_requests import approval, install, wfh
 
+# Frappe makes these test records (with what they need) before the tests run.
+test_dependencies = ["Company", "Employee"]
+
 COMPANY = "_Test Company"
 EMPLOYEE_USER = "hr_req_employee@example.com"
 MANAGER_USER = "hr_req_manager@example.com"
+
+
+def no_holidays():
+	"""A Holiday List with no holidays, so every day is a working day whatever the company's list says."""
+	name = "_HR Requests No Holidays"
+	if not frappe.db.exists("Holiday List", name):
+		frappe.get_doc({"doctype": "Holiday List", "holiday_list_name": name, "from_date": add_days(today(), -400),
+			"to_date": add_days(today(), 400)}).insert()  # fmt: skip
+	return name
 
 
 def clear_workflow_cache():
@@ -36,7 +48,7 @@ class TestRequests(FrappeTestCase):
 		frappe.set_user("Administrator")
 		self.employee = make_employee(EMPLOYEE_USER, company=COMPANY)
 		self.manager = make_employee(MANAGER_USER, company=COMPANY)
-		frappe.db.set_value("Employee", self.employee, {"reports_to": self.manager, "holiday_list": None,
+		frappe.db.set_value("Employee", self.employee, {"reports_to": self.manager, "holiday_list": no_holidays(),
 			"default_shift": None})  # fmt: skip
 		for doctype in (*approval.DOCTYPES, "Attendance"):
 			frappe.db.delete(doctype, {"employee": self.employee})
