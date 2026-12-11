@@ -1,0 +1,303 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "creation": "2026-12-11 12:00:00.000000",
+ "description": "Overtime an employee asks their manager to approve: the day, the hours and why.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "employee",
+  "employee_name",
+  "department",
+  "company",
+  "column_break_employee",
+  "overtime_date",
+  "from_time",
+  "to_time",
+  "hours",
+  "day_type",
+  "section_break_reason",
+  "reason",
+  "section_break_attendance",
+  "shift",
+  "attendance",
+  "attendance_status",
+  "column_break_attendance",
+  "check_in",
+  "check_out",
+  "section_break_approval",
+  "approver",
+  "sent_on",
+  "column_break_approval",
+  "posting_date",
+  "workflow_state",
+  "amended_from"
+ ],
+ "fields": [
+  {
+   "fieldname": "employee",
+   "label": "Employee",
+   "fieldtype": "Link",
+   "options": "Employee",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "employee_name",
+   "label": "Employee Name",
+   "fieldtype": "Data",
+   "fetch_from": "employee.employee_name",
+   "read_only": 1,
+   "in_global_search": 1
+  },
+  {
+   "fieldname": "department",
+   "label": "Department",
+   "fieldtype": "Link",
+   "options": "Department",
+   "fetch_from": "employee.department",
+   "read_only": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "company",
+   "label": "Company",
+   "fieldtype": "Link",
+   "options": "Company",
+   "fetch_from": "employee.company",
+   "reqd": 1,
+   "read_only": 1,
+   "in_standard_filter": 1,
+   "remember_last_selected_value": 1
+  },
+  {
+   "fieldname": "column_break_employee",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "overtime_date",
+   "label": "Overtime Date",
+   "fieldtype": "Date",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "from_time",
+   "label": "From Time",
+   "fieldtype": "Time",
+   "reqd": 1
+  },
+  {
+   "fieldname": "to_time",
+   "label": "To Time",
+   "fieldtype": "Time",
+   "reqd": 1,
+   "description": "At or before From Time: the overtime ends the next day."
+  },
+  {
+   "fieldname": "hours",
+   "label": "Hours",
+   "fieldtype": "Float",
+   "precision": "2",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "day_type",
+   "label": "Day Type",
+   "fieldtype": "Select",
+   "options": "Working Day\nHoliday",
+   "read_only": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "description": "Holiday: a holiday in the employee's Holiday List."
+  },
+  {
+   "fieldname": "section_break_reason",
+   "label": "Reason",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "reason",
+   "label": "Reason",
+   "fieldtype": "Small Text",
+   "reqd": 1,
+   "description": "The work done in the overtime."
+  },
+  {
+   "fieldname": "section_break_attendance",
+   "label": "Attendance on the Day",
+   "fieldtype": "Section Break",
+   "collapsible": 1,
+   "description": "For the approver: the shift and the punches HRMS recorded that day. Updated on every save until approved."
+  },
+  {
+   "fieldname": "shift",
+   "label": "Shift",
+   "fieldtype": "Link",
+   "options": "Shift Type",
+   "read_only": 1
+  },
+  {
+   "fieldname": "attendance",
+   "label": "Attendance",
+   "fieldtype": "Link",
+   "options": "Attendance",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "attendance_status",
+   "label": "Attendance Status",
+   "fieldtype": "Data",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "column_break_attendance",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "check_in",
+   "label": "Check In",
+   "fieldtype": "Datetime",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "check_out",
+   "label": "Check Out",
+   "fieldtype": "Datetime",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "section_break_approval",
+   "label": "Approval",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "approver",
+   "label": "Approver",
+   "fieldtype": "Link",
+   "options": "User",
+   "read_only": 1,
+   "no_copy": 1,
+   "in_standard_filter": 1,
+   "description": "The employee's Reports To, who approves this request. Blank: it goes to HR."
+  },
+  {
+   "fieldname": "sent_on",
+   "label": "Sent On",
+   "fieldtype": "Datetime",
+   "read_only": 1,
+   "no_copy": 1,
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "column_break_approval",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "posting_date",
+   "label": "Posting Date",
+   "fieldtype": "Date",
+   "default": "Today",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "workflow_state",
+   "label": "Workflow State",
+   "fieldtype": "Link",
+   "options": "Workflow State",
+   "hidden": 1,
+   "allow_on_submit": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "amended_from",
+   "label": "Amended From",
+   "fieldtype": "Link",
+   "options": "Overtime Request",
+   "read_only": 1,
+   "no_copy": 1,
+   "print_hide": 1
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-11 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "HR Requests",
+ "name": "Overtime Request",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "create": 1,
+   "read": 1,
+   "write": 1,
+   "submit": 1,
+   "cancel": 1,
+   "amend": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1
+  },
+  {
+   "role": "HR Manager",
+   "create": 1,
+   "read": 1,
+   "write": 1,
+   "submit": 1,
+   "cancel": 1,
+   "amend": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1
+  },
+  {
+   "role": "HR User",
+   "create": 1,
+   "read": 1,
+   "write": 1,
+   "submit": 1,
+   "cancel": 1,
+   "amend": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1
+  },
+  {
+   "role": "Employee",
+   "create": 1,
+   "read": 1,
+   "write": 1,
+   "report": 1,
+   "print": 1,
+   "email": 1
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "autoname": "OT-.YYYY.-.#####",
+ "is_submittable": 1,
+ "track_changes": 1,
+ "title_field": "employee_name",
+ "search_fields": "employee_name, overtime_date",
+ "show_title_field_in_link": 0
+}

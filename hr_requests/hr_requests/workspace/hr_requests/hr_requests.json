@@ -1,0 +1,131 @@
+{
+ "charts": [],
+ "content": "[{\"id\": \"hrh1\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>HR Requests</b></span>\", \"col\": 12}}, {\"id\": \"hrs0\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Overtime Request\", \"col\": 4}}, {\"id\": \"hrs1\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Work From Home Request\", \"col\": 4}}, {\"id\": \"hrs2\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Overtime Pending HR\", \"col\": 4}}, {\"id\": \"hrs3\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Work From Home Pending HR\", \"col\": 4}}, {\"id\": \"hrs4\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Overtime Summary\", \"col\": 4}}, {\"id\": \"hrh2\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Records</b></span>\", \"col\": 12}}, {\"id\": \"hrc1\", \"type\": \"card\", \"data\": {\"card_name\": \"Requests\", \"col\": 4}}]",
+ "creation": "2026-12-11 12:00:00.000000",
+ "custom_blocks": [],
+ "docstatus": 0,
+ "doctype": "Workspace",
+ "for_user": "",
+ "hide_custom": 0,
+ "icon": "file",
+ "idx": 0,
+ "is_hidden": 0,
+ "label": "HR Requests",
+ "links": [
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Requests",
+   "link_count": 4,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Overtime Request",
+   "link_count": 0,
+   "link_to": "Overtime Request",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Work From Home Request",
+   "link_count": 0,
+   "link_to": "Work From Home Request",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Overtime Summary",
+   "link_count": 0,
+   "link_to": "Overtime Summary",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "HR Requests Settings",
+   "link_count": 0,
+   "link_to": "HR Requests Settings",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  }
+ ],
+ "modified": "2026-12-11 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "HR Requests",
+ "name": "HR Requests",
+ "number_cards": [],
+ "owner": "Administrator",
+ "parent_page": "",
+ "public": 1,
+ "quick_lists": [],
+ "roles": [
+  {
+   "role": "System Manager"
+  },
+  {
+   "role": "HR Manager"
+  },
+  {
+   "role": "HR User"
+  },
+  {
+   "role": "Employee"
+  }
+ ],
+ "sequence_id": 31.0,
+ "shortcuts": [
+  {
+   "color": "Blue",
+   "doc_view": "List",
+   "label": "Overtime Request",
+   "link_to": "Overtime Request",
+   "type": "DocType"
+  },
+  {
+   "color": "Blue",
+   "doc_view": "List",
+   "label": "Work From Home Request",
+   "link_to": "Work From Home Request",
+   "type": "DocType"
+  },
+  {
+   "color": "Orange",
+   "doc_view": "List",
+   "label": "Overtime Pending HR",
+   "link_to": "Overtime Request",
+   "type": "DocType",
+   "stats_filter": "[[\"Overtime Request\",\"workflow_state\",\"=\",\"Pending HR\",false]]",
+   "format": "{} Pending HR"
+  },
+  {
+   "color": "Orange",
+   "doc_view": "List",
+   "label": "Work From Home Pending HR",
+   "link_to": "Work From Home Request",
+   "type": "DocType",
+   "stats_filter": "[[\"Work From Home Request\",\"workflow_state\",\"=\",\"Pending HR\",false]]",
+   "format": "{} Pending HR"
+  },
+  {
+   "color": "Green",
+   "doc_view": "",
+   "label": "Overtime Summary",
+   "link_to": "Overtime Summary",
+   "type": "Report",
+   "report_ref_doctype": "Overtime Request"
+  }
+ ],
+ "title": "HR Requests"
+}

@@ -1,0 +1,93 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "creation": "2026-12-11 12:00:00.000000",
+ "description": "Limits for Overtime and Work From Home Requests.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "section_break_overtime",
+  "max_overtime_hours",
+  "section_break_wfh",
+  "wfh_days_per_month",
+  "section_break_rules",
+  "days_back",
+  "escalate_after_days"
+ ],
+ "fields": [
+  {
+   "fieldname": "section_break_overtime",
+   "label": "Overtime Request",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "max_overtime_hours",
+   "label": "Max Hours per Request",
+   "fieldtype": "Int",
+   "default": "8",
+   "description": "0: no limit."
+  },
+  {
+   "fieldname": "section_break_wfh",
+   "label": "Work From Home Request",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "wfh_days_per_month",
+   "label": "Max Days per Month",
+   "fieldtype": "Int",
+   "default": "0",
+   "description": "Working days an employee may work from home in a calendar month, counting requests waiting for a decision. 0: no limit."
+  },
+  {
+   "fieldname": "section_break_rules",
+   "label": "Both",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "days_back",
+   "label": "Days Back Allowed",
+   "fieldtype": "Int",
+   "default": "30",
+   "description": "How many days in the past an employee may ask for. HR may ask for any day. 0: no limit."
+  },
+  {
+   "fieldname": "escalate_after_days",
+   "label": "Escalate After Days",
+   "fieldtype": "Int",
+   "default": "3",
+   "description": "A request the manager has not decided after this many days goes to HR (Pending HR). 0: never."
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-11 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "HR Requests",
+ "name": "HR Requests Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "create": 1,
+   "read": 1,
+   "write": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1
+  },
+  {
+   "role": "HR Manager",
+   "create": 1,
+   "read": 1,
+   "write": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "issingle": 1,
+ "track_changes": 1
+}

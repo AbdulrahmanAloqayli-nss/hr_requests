@@ -1,0 +1,53 @@
+HR Requests,طلبات الموارد البشرية
+Overtime Request,طلب عمل إضافي
+Work From Home Request,طلب عمل عن بعد
+HR Requests Settings,إعدادات طلبات الموارد البشرية
+Overtime Summary,ملخص العمل الإضافي
+Overtime Date,تاريخ العمل الإضافي
+From Time,من الساعة
+To Time,إلى الساعة
+Hours,الساعات
+Day Type,نوع اليوم
+Working Day,يوم عمل
+Holiday,إجازة رسمية
+Working Days,أيام العمل
+Approver,المعتمد
+Sent On,تاريخ الإرسال
+Attendance on the Day,الحضور في ذلك اليوم
+Attendance Status,حالة الحضور
+Check In,تسجيل الدخول
+Check Out,تسجيل الخروج
+Pending Manager,بانتظار المدير
+Pending HR,بانتظار الموارد البشرية
+Send for Approval,إرسال للاعتماد
+Working Day Hours,ساعات أيام العمل
+Holiday Hours,ساعات الإجازات
+Total Hours,إجمالي الساعات
+Requests,الطلبات
+Max Hours per Request,الحد الأقصى للساعات في الطلب
+Max Days per Month,الحد الأقصى للأيام في الشهر
+Days Back Allowed,عدد الأيام السابقة المسموح بها
+Escalate After Days,التصعيد بعد أيام
+Status Before Work From Home,الحالة قبل العمل عن بعد
+{0} asks you to approve {1},{0} يطلب منك اعتماد {1}
+{0} of {1} needs HR's decision,{0} للموظف {1} بانتظار قرار الموارد البشرية
+Your request was approved: {0},تم اعتماد طلبك: {0}
+Your request was rejected: {0},تم رفض طلبك: {0}
+Your approved request was cancelled: {0},تم إلغاء طلبك المعتمد: {0}
+overtime on {0} ({1} h),عمل إضافي بتاريخ {0} ({1} ساعة)
+work from home on {0},عمل عن بعد بتاريخ {0}
+This request was already sent. Only HR can change it now.,تم إرسال هذا الطلب. لا يمكن تعديله الآن إلا من الموارد البشرية.
+From Time and To Time are the same.,وقت البداية ووقت النهاية متساويان.
+At most {0} hours of overtime can be asked for in one request.,الحد الأقصى للعمل الإضافي في الطلب الواحد {0} ساعات.
+Overtime can be asked for up to {0} days back. Ask HR for an older day.,يمكن طلب العمل الإضافي حتى {0} يومًا سابقًا. للأيام الأقدم تواصل مع الموارد البشرية.
+{0} already asks for overtime at this time.,{0} يطلب عملًا إضافيًا في هذا الوقت مسبقًا.
+Overtime must be outside the shift {0} ({1} - {2}).,يجب أن يكون العمل الإضافي خارج الوردية {0} ({1} - {2}).
+To Date cannot be before From Date.,لا يمكن أن يكون تاريخ النهاية قبل تاريخ البداية.
+These days are all holidays or approved leave: nothing to work from home.,كل هذه الأيام إجازات رسمية أو إجازات معتمدة: لا توجد أيام للعمل عن بعد.
+Work from home can be asked for up to {0} days back. Ask HR for older days.,يمكن طلب العمل عن بعد حتى {0} يومًا سابقًا. للأيام الأقدم تواصل مع الموارد البشرية.
+{0} already asks to work from home on some of these days.,{0} يطلب العمل عن بعد في بعض هذه الأيام مسبقًا.
+At most {0} work from home days a month: {1} would have {2}.,الحد الأقصى {0} أيام عمل عن بعد في الشهر: سيصبح شهر {1} {2} أيام.
+Send for Approval when it is ready: {0} decides it.,أرسل الطلب للاعتماد عندما يكون جاهزًا: {0} هو من يقرر.
+The employee has no manager with a user (Reports To): HR decides this request.,لا يوجد مدير مباشر بحساب مستخدم: الموارد البشرية تقرر هذا الطلب.
+Waiting for {0}.,بانتظار {0}.
+Waiting for HR.,بانتظار الموارد البشرية.
