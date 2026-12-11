@@ -24,3 +24,14 @@ scheduler_events = {
 
 # A fresh test site needs the setup wizard done before ERPNext's test records can be made.
 before_tests = "hr_requests.tests.setup.before_tests"
+
+# A user without an HR role sees their own requests and the ones sent to them for approval, not their
+# whole team's (hr_requests.permissions).
+has_permission = {
+	"Overtime Request": "hr_requests.permissions.has_permission",
+	"Work From Home Request": "hr_requests.permissions.has_permission",
+}
+permission_query_conditions = {
+	"Overtime Request": "hr_requests.permissions.query_conditions",
+	"Work From Home Request": "hr_requests.permissions.query_conditions",
+}

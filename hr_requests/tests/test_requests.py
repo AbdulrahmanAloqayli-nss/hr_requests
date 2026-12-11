@@ -9,7 +9,7 @@ from unittest.mock import patch
 
 import frappe
 from erpnext.setup.doctype.employee.test_employee import make_employee
-from frappe.model.workflow import apply_workflow
+from frappe.model.workflow import apply_workflow, get_transitions
 from frappe.tests.utils import FrappeTestCase
 from frappe.utils import add_days, getdate, today
 
@@ -143,6 +143,50 @@ class TestRequests(FrappeTestCase):
 		doc = self.act(self.overtime(), approval.SEND, EMPLOYEE_USER)
 		self.assertEqual(doc.workflow_state, approval.PENDING_HR)
 		self.act(doc, approval.APPROVE, "Administrator")
+
+	def test_manager_sees_only_requests_sent_to_them(self):
+		doc = self.overtime()
+		# Employee is a tree: the manager's User Permission covers their team, but not unsent requests.
+		self.assertFalse(frappe.has_permission(doc.doctype, "read", doc.name, user=MANAGER_USER))
+		self.assertNotIn(doc.name, [r.name for r in self.as_user(MANAGER_USER, lambda: frappe.get_list(doc.doctype))])
+		with self.assertRaises(frappe.PermissionError):
+			self.as_user(MANAGER_USER, lambda: frappe.get_doc({"doctype": approval.OVERTIME, "employee": self.employee,
+				"overtime_date": add_days(today(), -1), "from_time": "18:00", "to_time": "19:00", "reason": "x"}).insert())  # fmt: skip
+		doc = self.act(doc, approval.SEND, EMPLOYEE_USER)
+		self.assertTrue(frappe.has_permission(doc.doctype, "read", doc.name, user=MANAGER_USER))
+		self.assertIn(doc.name, [r.name for r in self.as_user(MANAGER_USER, lambda: frappe.get_list(doc.doctype))])
+
+	def test_manager_decides_request_they_filed(self):
+		doc = self.overtime()
+		frappe.db.set_value(doc.doctype, doc.name, "owner", MANAGER_USER)  # filed by the manager for the employee
+		doc = self.act(doc, approval.SEND, EMPLOYEE_USER)
+		doc = self.act(doc, approval.APPROVE, MANAGER_USER)
+		self.assertEqual(doc.docstatus, 1)
+
+	def test_hr_cannot_decide_own_request(self):
+		frappe.get_doc("User", EMPLOYEE_USER).add_roles("HR User")
+		self.addCleanup(lambda: frappe.get_doc("User", EMPLOYEE_USER).remove_roles("HR User"))
+		frappe.db.set_value("Employee", self.employee, "reports_to", None)
+		doc = self.act(self.overtime(), approval.SEND, EMPLOYEE_USER)
+		self.assertEqual(doc.workflow_state, approval.PENDING_HR)
+		self.assertNotIn(approval.APPROVE, [t.action for t in self.as_user(EMPLOYEE_USER, lambda: get_transitions(doc))])
+		with self.assertRaises(frappe.ValidationError):
+			self.act(doc, approval.APPROVE, EMPLOYEE_USER)
+		# Not through the workflow either: the server checks whose request it is.
+		def approve_directly():
+			d = frappe.get_doc(doc.doctype, doc.name)
+			d.workflow_state = approval.APPROVED
+			d.submit()
+
+		with self.assertRaises(frappe.ValidationError):
+			self.as_user(EMPLOYEE_USER, approve_directly)
+
+	def test_cancelled_request_shows_cancelled(self):
+		doc = self.act(self.act(self.overtime(), approval.SEND, EMPLOYEE_USER), approval.APPROVE, MANAGER_USER)
+		doc.reload()
+		doc.cancel()
+		self.assertEqual(frappe.db.get_value(doc.doctype, doc.name, ["docstatus", "workflow_state"]),
+			(2, approval.CANCELLED))  # fmt: skip
 
 	def test_escalate_after_days(self):
 		doc = self.act(self.overtime(), approval.SEND, EMPLOYEE_USER)

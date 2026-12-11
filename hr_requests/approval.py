@@ -28,7 +28,13 @@ WORKFLOWS = {OVERTIME: "Overtime Request Approval", WFH: "Work From Home Request
 APPROVER_FIELD = "approver"
 STATE_FIELD = "workflow_state"
 DRAFT, PENDING_MANAGER, PENDING_HR, APPROVED, REJECTED = "Draft", "Pending Manager", "Pending HR", "Approved", "Rejected"
-STATE_STYLES = {DRAFT: "", PENDING_MANAGER: "Warning", PENDING_HR: "Warning", APPROVED: "Success", REJECTED: "Danger"}
+# An approved request that was cancelled (set by on_cancel). Rejected is closed by on_update instead, so
+# it keeps docstatus 0 in the workflow.
+CANCELLED = "Cancelled"
+STATE_STYLES = {DRAFT: "", PENDING_MANAGER: "Warning", PENDING_HR: "Warning", APPROVED: "Success", REJECTED: "Danger",
+	CANCELLED: "Inverse"}  # fmt: skip
+PENDING = (PENDING_MANAGER, PENDING_HR)
+DECIDED = (APPROVED, REJECTED)
 SEND, APPROVE, REJECT = "Send for Approval", "Approve", "Reject"
 # Decide the requests sent to HR, and may change a request after it was sent.
 DECIDERS = ("System Manager", "HR Manager", "HR User")
@@ -68,6 +74,12 @@ def employee_user(employee: str) -> str | None:
 	return frappe.db.get_value("Employee", employee, "user_id")
 
 
+def is_own(doc, user: str | None = None) -> bool:
+	"""The request is for the user's own Employee."""
+	user = user or frappe.session.user
+	return bool(doc.get("employee")) and employee_user(doc.employee) == user
+
+
 def is_draft(doc) -> bool:
 	"""Still being written by the employee: new, or saved but not yet sent."""
 	before = None if doc.is_new() else doc.get_doc_before_save()
@@ -86,6 +98,8 @@ def validate(doc):
 	elif before:
 		doc.set(APPROVER_FIELD, before.get(APPROVER_FIELD))
 		# cstr: a REST save sends dates, times and numbers as text, the saved document has typed values.
+		if before.get(STATE_FIELD) in PENDING and doc.get(STATE_FIELD) in DECIDED and is_own(doc):
+			frappe.throw(_("You can't approve or reject your own request."), title=_("Not Allowed"))
 		if doc.docstatus == 0 and not is_hr() and any(cstr(doc.get(f)) != cstr(before.get(f)) for f in doc.CONTENT):
 			frappe.throw(_("This request was already sent. Only HR can change it now."), title=_("Not Allowed"))
 
@@ -114,6 +128,9 @@ def on_submit(doc):
 
 
 def on_cancel(doc):
+	# Frappe skips the workflow on cancel, so the state would stay Approved.
+	if frappe.db.exists("Workflow Document State", {"parent": WORKFLOWS[doc.doctype], "state": CANCELLED}):
+		doc.db_set(STATE_FIELD, CANCELLED, update_modified=False)
 	notify([employee_user(doc.employee)], _("Your approved request was cancelled: {0}").format(doc.summary()), doc)
 
 
@@ -204,6 +221,34 @@ def remove_workflows():
 		frappe.delete_doc("Workflow", name, ignore_missing=True, force=True)
 
 
+# Frappe's "self approval" is about who created the request. The rule here is about whose request it is:
+# a manager or HR may decide a request they filed for someone else, but nobody decides their own. So
+# every transition allows self approval, the HR ones carry this condition (the manager ones are for the
+# approver, who is never the employee), and validate() checks it on the server too.
+NOT_OWN = 'frappe.db.get_value("Employee", doc.employee, "user_id") != frappe.session.user'
+
+
+def update_workflows():
+	"""Bring workflows made by an earlier version up to date (patch): the Cancelled state, self approval
+	by who the request is for rather than who created it, and Cancelled on requests already cancelled.
+	Other changes HR made to the workflows stay."""
+	for doctype, name in WORKFLOWS.items():
+		if not frappe.db.exists("Workflow", name):
+			continue
+		approval_workflow(name, doctype)  # makes the Workflow State records, Cancelled among them
+		workflow = frappe.get_doc("Workflow", name)
+		if not any(s.state == CANCELLED for s in workflow.states):
+			workflow.append("states", {"state": CANCELLED, "doc_status": "2", "allow_edit": "HR Manager"})
+		for t in workflow.transitions:
+			if t.state in PENDING and t.next_state in DECIDED and not t.allow_self_approval:
+				t.allow_self_approval = 1
+				if not t.condition:
+					t.condition = NOT_OWN
+		workflow.save(ignore_permissions=True)
+		frappe.db.set_value(doctype, {"docstatus": 2, STATE_FIELD: APPROVED}, STATE_FIELD, CANCELLED,
+			update_modified=False)  # fmt: skip
+
+
 def approval_workflow(name: str, doctype: str) -> dict:
 	for state, style in STATE_STYLES.items():
 		if not frappe.db.exists("Workflow State", state):
@@ -224,6 +269,7 @@ def approval_workflow(name: str, doctype: str) -> dict:
 		*({"state": PENDING_HR, "doc_status": "0", "allow_edit": r} for r in hr),
 		{"state": APPROVED, "doc_status": "1", "allow_edit": "HR Manager"},
 		{"state": REJECTED, "doc_status": "0", "allow_edit": "HR Manager"},
+		{"state": CANCELLED, "doc_status": "2", "allow_edit": "HR Manager"},
 	]
 	has_manager, is_manager = f"doc.{APPROVER_FIELD}", f"doc.{APPROVER_FIELD} == frappe.session.user"
 	transitions = []
@@ -237,11 +283,11 @@ def approval_workflow(name: str, doctype: str) -> dict:
 	for action, state in ((APPROVE, APPROVED), (REJECT, REJECTED)):
 		for role in employees:  # the manager decides through their own Employee role
 			transitions.append({"state": PENDING_MANAGER, "action": action, "next_state": state, "allowed": role,
-				"condition": is_manager, "allow_self_approval": 0})  # fmt: skip
+				"condition": is_manager, "allow_self_approval": 1})  # fmt: skip
 		for role in hr:
-			for from_state in (PENDING_MANAGER, PENDING_HR):
+			for from_state in PENDING:
 				transitions.append({"state": from_state, "action": action, "next_state": state, "allowed": role,
-					"allow_self_approval": 0})  # fmt: skip
+					"condition": NOT_OWN, "allow_self_approval": 1})  # fmt: skip
 	return {
 		"doctype": "Workflow",
 		"workflow_name": name,
