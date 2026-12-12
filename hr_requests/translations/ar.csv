@@ -51,3 +51,28 @@ Send for Approval when it is ready: {0} decides it.,أرسل الطلب للاع
 The employee has no manager with a user (Reports To): HR decides this request.,لا يوجد مدير مباشر بحساب مستخدم: الموارد البشرية تقرر هذا الطلب.
 Waiting for {0}.,بانتظار {0}.
 Waiting for HR.,بانتظار الموارد البشرية.
+Work From Home Balance,رصيد العمل عن بعد
+Own Work From Home Allowance,رصيد خاص للعمل عن بعد
+Work From Home Days per Month,أيام العمل عن بعد في الشهر
+Working days this employee may work from home in a calendar month. 0: no limit.,أيام العمل التي يمكن لهذا الموظف العمل فيها عن بعد في الشهر الميلادي. 0: بلا حد.
+Your user is not linked to an active Employee.,حسابك غير مرتبط بموظف نشط.
+No Employee,لا يوجد موظف
+No limit,بلا حد
+no limit,بلا حد
+WFH Taken / Allowed,العمل عن بعد المأخوذ / المسموح
+WFH Taken,أيام العمل عن بعد المأخوذة
+WFH Allowed,أيام العمل عن بعد المسموحة
+Remaining,المتبقي
+Waiting for Approval,بانتظار الاعتماد
+Last WFH Date,تاريخ آخر عمل عن بعد
+Last WFH Day,يوم آخر عمل عن بعد
+Employees,الموظفون
+WFH Days Taken,أيام العمل عن بعد المأخوذة
+At Their Limit,وصلوا إلى الحد
+Month,الشهر
+Manager,المدير
+Any day of the month to show.,أي يوم من الشهر المطلوب.
+"Work from home in {0}: {1} / {2} days approved","العمل عن بعد في {0}: {1} / {2} أيام معتمدة"
+{0} waiting for approval,{0} بانتظار الاعتماد
+Last: {0} ({1}),الأخير: {0} ({1})
+Tick to give this employee their own Work From Home days per month instead of Max Days per Month in HR Requests Settings.,حدد هذا الخيار لإعطاء هذا الموظف عددًا خاصًا من أيام العمل عن بعد في الشهر بدلًا من الحد الأقصى للأيام في الشهر في إعدادات طلبات الموارد البشرية.

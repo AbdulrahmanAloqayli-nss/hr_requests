@@ -16,6 +16,7 @@ Written for Frappe 15, ERPNext 15 and HRMS 15.
 - [Work From Home Request](#work-from-home-request)
 - [Settings](#settings)
 - [Overtime Summary report](#overtime-summary-report)
+- [Work From Home Balance report](#work-from-home-balance-report)
 - [Install](#install)
 - [Update](#update)
 - [Uninstall](#uninstall)
@@ -79,8 +80,11 @@ Fields: **Employee**, **From Date**, **To Date** and **Reason**.
   working days is refused.
 - The employee can't ask for days that overlap another open or approved Work From Home Request of
   theirs.
-- **Max Days per Month** (if set) limits each calendar month. The count includes requests that are
-  approved or still waiting.
+- The employee's **Work From Home allowance** (if set) limits each calendar month. The count includes
+  requests that are approved or still waiting. The allowance is **Max Days per Month** in the
+  [settings](#settings), or the employee's own number (see below).
+- The form shows the employee's days in the month of From Date: approved / allowed, how many are
+  waiting for a decision, and the last day they worked from home. The employee, their manager and HR see it.
 
 **On approval, Attendance is marked Work From Home** for each working day up to today:
 
@@ -108,12 +112,37 @@ it changed go back to Absent.
 | Days Back Allowed | 30 | How far back an employee can ask for days. HR can ask for any day. 0: no limit. |
 | Escalate After Days | 3 | After this many days in Pending Manager, a request goes to Pending HR. 0: never. |
 
+**An employee's own Work From Home allowance.** On the Employee form (Attendance & Leaves tab, under
+Holiday List), tick **Own Work From Home Allowance** and set **Work From Home Days per Month**. That
+employee then has their own number instead of Max Days per Month (0: no limit for them). The app adds
+these two fields on install.
+
 ## Overtime Summary report
 
 The report shows overtime hours per employee for a date range (this month by default), split into
 **Working Day Hours** and **Holiday Hours**, with a total. By default it shows approved requests only.
 Set **Status** to **Pending** to see what is still waiting, or **All**. It shows only the requests the
 user can read, so User Permissions apply.
+
+## Work From Home Balance report
+
+A dashboard for a direct manager. It lists the employees who report to them (**Reports To** on
+Employee) with their Work From Home days in a calendar month (this month by default):
+
+| Column | Meaning |
+| --- | --- |
+| Employee Name | |
+| WFH Taken / Allowed | Working days of approved requests in the month / the employee's allowance. Green, orange near the limit, red at it. |
+| Remaining | Days left this month. Blank when there is no limit. |
+| Waiting for Approval | Days of requests sent and not yet decided (unsent drafts are left out). They are not in Taken. |
+| Last WFH Date, Last WFH Day | The last approved Work From Home day up to today, and its weekday. |
+
+Only approved requests count as taken. Cancelled and rejected requests never count. Approved days later
+in the month count as taken, since they use the allowance.
+
+A manager sees only their own direct reports, and needs no HR role for it. HR (HR Manager, HR User,
+System Manager) can pick any **Manager**, Company or Department, or leave Manager empty to see every
+active employee. Open it from the **HR Requests** workspace.
 
 ## Permissions
 
@@ -134,8 +163,8 @@ bench get-app https://github.com/AbdulrahmanAloqayli-nss/hr_requests
 bench --site <site> install-app hr_requests
 ```
 
-The install makes the two workflows and two read-only fields on Attendance (**Work From Home Request**,
-and a hidden **Status Before Work From Home**). Open the **HR Requests** workspace to start.
+The install makes the two workflows, two read-only fields on Attendance (**Work From Home Request**,
+and a hidden **Status Before Work From Home**) and the two allowance fields on Employee. Open the **HR Requests** workspace to start.
 
 ## Update
 
@@ -155,7 +184,7 @@ cd apps/hr_requests && git pull && cd ../.. && bench --site <site> migrate
 bench --site <site> uninstall-app hr_requests
 ```
 
-Uninstalling removes the workflows and the Attendance fields. Attendance already marked Work From Home
+Uninstalling removes the workflows and the Attendance and Employee fields. Attendance already marked Work From Home
 stays.
 
 ## Development

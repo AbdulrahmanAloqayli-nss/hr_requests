@@ -11,7 +11,7 @@ import frappe
 from erpnext.setup.doctype.employee.test_employee import make_employee
 from frappe.model.workflow import apply_workflow, get_transitions
 from frappe.tests.utils import FrappeTestCase
-from frappe.utils import add_days, getdate, today
+from frappe.utils import add_days, add_months, get_first_day, getdate, today
 
 from hr_requests import approval, install, wfh
 
@@ -50,6 +50,7 @@ class TestRequests(FrappeTestCase):
 		self.employee = make_employee(EMPLOYEE_USER, company=COMPANY)
 		self.manager = make_employee(MANAGER_USER, company=COMPANY)
 		frappe.db.set_value("Employee", self.employee, {"reports_to": self.manager, "holiday_list": no_holidays(),
+			wfh.OWN_ALLOWANCE_FIELD: 0, wfh.ALLOWANCE_FIELD: 0,
 			"default_shift": None})  # fmt: skip
 		for doctype in (*approval.DOCTYPES, "Attendance"):
 			frappe.db.delete(doctype, {"employee": self.employee})
@@ -231,3 +232,65 @@ class TestRequests(FrappeTestCase):
 		other = day + timedelta(days=1) if (day + timedelta(days=1)).month == day.month else day - timedelta(days=1)
 		with self.assertRaises(frappe.ValidationError):
 			self.work_from_home(other)
+
+	# --- Work From Home allowance and balance ---------------------------------------------------
+
+	def approved_wfh(self, day):
+		return self.act(self.act(self.work_from_home(day), approval.SEND, EMPLOYEE_USER), approval.APPROVE, MANAGER_USER)
+
+	def test_employee_own_allowance(self):
+		frappe.db.set_single_value(approval.SETTINGS, "wfh_days_per_month", 1)
+		self.assertEqual(wfh.allowance(self.employee), 1)
+		frappe.db.set_value("Employee", self.employee, {wfh.OWN_ALLOWANCE_FIELD: 1, wfh.ALLOWANCE_FIELD: 2})
+		self.assertEqual(wfh.allowance(self.employee), 2)
+		start = get_first_day(today())
+		self.work_from_home(start)
+		self.work_from_home(add_days(start, 1))  # the settings' 1 would refuse this one
+		with self.assertRaises(frappe.ValidationError):
+			self.work_from_home(add_days(start, 2))
+		frappe.db.set_value("Employee", self.employee, wfh.ALLOWANCE_FIELD, 0)
+		self.assertIsNone(wfh.allowance(self.employee))  # 0: no limit
+		self.work_from_home(add_days(start, 2))
+
+	def test_balance_counts_only_approved(self):
+		frappe.db.set_single_value(approval.SETTINGS, "wfh_days_per_month", 3)
+		start = get_first_day(today())
+		self.approved_wfh(start)
+		self.act(self.work_from_home(add_days(start, 1)), approval.SEND, EMPLOYEE_USER)  # waiting
+		cancelled = self.approved_wfh(add_days(start, 2))
+		cancelled.reload()
+		cancelled.cancel()
+		self.act(self.act(self.work_from_home(add_days(start, 3)), approval.SEND, EMPLOYEE_USER), approval.REJECT,
+			MANAGER_USER)  # fmt: skip
+		self.work_from_home(add_days(start, 4))  # a draft, not sent: neither taken nor waiting
+		b = wfh.balance(self.employee)
+		self.assertEqual((b.taken, b.allowed, b.remaining, b.pending), (1, 3, 2, 1))
+		self.assertEqual(b.last_day, start)
+		# Another month: nothing taken there.
+		self.assertEqual(wfh.balance(self.employee, add_months(start, 1)).taken, 0)
+
+	def test_manager_balance_report(self):
+		from frappe.desk.query_report import run
+
+		from hr_requests.hr_requests.report.work_from_home_balance import work_from_home_balance as report
+
+		frappe.db.set_single_value(approval.SETTINGS, "wfh_days_per_month", 4)
+		start = get_first_day(today())
+		self.approved_wfh(start)
+		# Through the desk, as the manager: the report's and Frappe's permission checks.
+		data = self.as_user(MANAGER_USER, lambda: run(report.REPORT, filters={"month": today()}))["result"]
+		self.assertEqual([r["employee"] for r in data], [self.employee])
+		row = data[0]
+		self.assertEqual(row["taken_allowed"], "1 / 4")
+		self.assertEqual((getdate(row["last_date"]), row["last_weekday"]), (start, start.strftime("%A")))
+		# Someone with no team sees nobody, and can't look at another manager's team.
+		_columns, data, *_rest = self.as_user(EMPLOYEE_USER, report.execute, {"month": today(), "manager": self.manager})
+		self.assertEqual(data, [])
+		# HR can pick the manager.
+		_columns, data, *_rest = report.execute({"month": today(), "manager": self.manager})
+		self.assertEqual([r["employee"] for r in data], [self.employee])
+
+	def test_balance_only_for_employee_manager_and_hr(self):
+		self.assertEqual(self.as_user(EMPLOYEE_USER, wfh.get_balance, self.employee).taken, 0)
+		self.assertEqual(self.as_user(MANAGER_USER, wfh.get_balance, self.employee).taken, 0)
+		self.assertIsNone(self.as_user(EMPLOYEE_USER, wfh.get_balance, self.manager))

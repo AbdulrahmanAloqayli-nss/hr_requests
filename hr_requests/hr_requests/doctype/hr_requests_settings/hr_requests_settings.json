@@ -37,7 +37,7 @@
    "label": "Max Days per Month",
    "fieldtype": "Int",
    "default": "0",
-   "description": "Working days an employee may work from home in a calendar month, counting requests waiting for a decision. 0: no limit."
+   "description": "Working days an employee may work from home in a calendar month, counting requests waiting for a decision. An employee with Own Work From Home Allowance ticked uses their own number instead. 0: no limit."
   },
   {
    "fieldname": "section_break_rules",
@@ -60,7 +60,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-11 12:00:00.000000",
+ "modified": "2026-12-12 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "HR Requests",
  "name": "HR Requests Settings",
