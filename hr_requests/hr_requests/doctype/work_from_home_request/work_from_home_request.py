@@ -69,17 +69,16 @@ class WorkFromHomeRequest(Document):
 			)
 
 	def validate_month_limit(self, days):
-		"""At most Max Days per Month working days in each calendar month, counting this request and the
-		employee's others that are approved or waiting for a decision."""
-		limit = approval.settings().wfh_days_per_month
+		"""At most the employee's allowance (wfh.allowance) of working days in each calendar month,
+		counting this request and the employee's others that are approved or waiting for a decision."""
+		limit = wfh.allowance(self.employee)
 		if not limit:
 			return
 		month = get_first_day(self.from_date)
 		while month <= getdate(self.to_date):
 			end = get_last_day(month)
 			used = sum(1 for d in days if month <= d <= end)
-			for other in self.others(month, end):
-				used += len(working_days(self.employee, max(getdate(other.from_date), month), min(getdate(other.to_date), end)))
+			used += len(wfh.days_in(self.employee, month, end, docstatus=("<", 2), exclude=self.name))
 			if used > limit:
 				frappe.throw(
 					_("At most {0} work from home days a month: {1} would have {2}.").format(

@@ -18,14 +18,18 @@ Cancelling the request cancels the Attendance it made and turns the Absent ones 
 
 import frappe
 from frappe import _
-from frappe.utils import add_days, getdate, today
+from frappe.utils import add_days, cint, get_first_day, get_last_day, getdate, today
 
-from hr_requests.utils import default_shift, working_days
+from hr_requests import approval
+from hr_requests.utils import default_shift, employee_for_user, working_days
 
 DOCTYPE = "Work From Home Request"
 STATUS = "Work From Home"
 REQUEST_FIELD = "hr_wfh_request"
 PREVIOUS_FIELD = "hr_wfh_previous_status"
+# On Employee: an allowance of their own instead of HR Requests Settings' Max Days per Month.
+OWN_ALLOWANCE_FIELD = "hr_wfh_own_allowance"
+ALLOWANCE_FIELD = "hr_wfh_days_per_month"
 # How far back mark_due looks for days it could not mark yet (e.g. the scheduler was off).
 RESYNC_DAYS = 7
 
@@ -52,7 +56,26 @@ CUSTOM_FIELDS = {
 			"allow_on_submit": 1,
 			"no_copy": 1,
 		},
-	]
+	],
+	"Employee": [
+		{
+			"fieldname": OWN_ALLOWANCE_FIELD,
+			"label": "Own Work From Home Allowance",
+			"fieldtype": "Check",
+			"insert_after": "holiday_list",
+			"description": "Tick to give this employee their own Work From Home days per month instead of "
+			"Max Days per Month in HR Requests Settings.",
+		},
+		{
+			"fieldname": ALLOWANCE_FIELD,
+			"label": "Work From Home Days per Month",
+			"fieldtype": "Int",
+			"insert_after": OWN_ALLOWANCE_FIELD,
+			"depends_on": f"eval:doc.{OWN_ALLOWANCE_FIELD}",
+			"non_negative": 1,
+			"description": "Working days this employee may work from home in a calendar month. 0: no limit.",
+		},
+	],
 }
 
 
@@ -131,3 +154,79 @@ def mark_due():
 	):
 		mark(frappe.get_doc(DOCTYPE, name), through=day, since=since)
 		frappe.db.commit()  # one request's days at a time; a later failure keeps what was marked
+
+
+# --- Allowance and balance ------------------------------------------------------------------------
+
+
+def allowance(employee) -> int | None:
+	"""Work From Home working days the employee may have in a calendar month: their own allowance on
+	Employee when ticked, else Max Days per Month in HR Requests Settings. None: no limit."""
+	own = frappe.db.get_value("Employee", employee, [OWN_ALLOWANCE_FIELD, ALLOWANCE_FIELD], as_dict=True) or {}
+	limit = cint(own.get(ALLOWANCE_FIELD)) if cint(own.get(OWN_ALLOWANCE_FIELD)) else approval.settings().wfh_days_per_month
+	return max(limit, 0) or None
+
+
+def days_in(employee, from_date, to_date, docstatus=1, exclude=None, states=None) -> list:
+	"""The working days from_date..to_date of the employee's requests: approved (docstatus 1), waiting
+	(docstatus 0) or both (docstatus ("<", 2)), optionally only in these workflow states. Cancelled and
+	rejected requests (docstatus 2) never count."""
+	from_date, to_date = getdate(from_date), getdate(to_date)
+	filters = {"employee": employee, "docstatus": docstatus, "name": ("!=", exclude or ""),
+		"from_date": ("<=", to_date), "to_date": (">=", from_date)}  # fmt: skip
+	if states:
+		filters[approval.STATE_FIELD] = ("in", states)
+	days = set()
+	for r in frappe.get_all(DOCTYPE, filters=filters, fields=["from_date", "to_date"]):
+		days.update(working_days(employee, max(getdate(r.from_date), from_date), min(getdate(r.to_date), to_date)))
+	return sorted(days)
+
+
+def last_day(employee, on_or_before=None):
+	"""The last approved Work From Home working day on or before `on_or_before` (default today)."""
+	on_or_before = getdate(on_or_before or today())
+	for r in frappe.get_all(
+		DOCTYPE,
+		filters={"employee": employee, "docstatus": 1, "from_date": ("<=", on_or_before)},
+		fields=["from_date", "to_date"],
+		order_by="to_date desc",
+	):
+		days = working_days(employee, getdate(r.from_date), min(getdate(r.to_date), on_or_before))
+		if days:
+			return days[-1]
+	return None
+
+
+def balance(employee, day=None) -> dict:
+	"""The employee's Work From Home days in the calendar month of `day` (default today)."""
+	day = getdate(day or today())
+	start, end = get_first_day(day), get_last_day(day)
+	taken = len(days_in(employee, start, end))
+	allowed = allowance(employee)
+	return frappe._dict(
+		month_start=start,
+		taken=taken,
+		allowed=allowed,
+		remaining=None if allowed is None else max(allowed - taken, 0),
+		# Sent and not decided yet; drafts the employee has not sent are left out.
+		pending=len(days_in(employee, start, end, docstatus=0, states=approval.PENDING)),
+		last_day=last_day(employee),
+	)
+
+
+def can_see_balance(employee, user=None) -> bool:
+	"""HR, the employee themselves, and their direct manager."""
+	user = user or frappe.session.user
+	if approval.is_hr(user):
+		return True
+	own = employee_for_user(user)
+	return bool(own) and (own == employee or frappe.db.get_value("Employee", employee, "reports_to") == own)
+
+
+@frappe.whitelist()
+def get_balance(employee, day=None):
+	"""For the Work From Home Request form. Nothing for a user who may not see it (no error popup on
+	the form)."""
+	if not employee or not can_see_balance(employee):
+		return None
+	return balance(employee, day)
