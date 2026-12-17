@@ -24,6 +24,8 @@ REPORT = "Work From Home Balance"
 
 def execute(filters=None):
 	filters = frappe._dict(filters or {})
+	if not wfh.enabled():
+		frappe.throw(_("Work From Home Balance is turned off in HR Requests Settings."), title=_("Turned Off"))
 	day = getdate(filters.month or today())
 	data = [row(e, day) for e in employees(filters)]
 	return columns(), data, None, None, summary(data)

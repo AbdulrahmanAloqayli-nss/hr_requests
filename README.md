@@ -108,11 +108,12 @@ it changed go back to Absent.
 | Setting | Default | Meaning |
 | --- | --- | --- |
 | Max Hours per Request | 8 | The most hours one Overtime Request can ask for. 0: no limit. |
+| Enable Work From Home Balance | On | Turns on employees' own allowances, the [Work From Home Balance report](#work-from-home-balance-report) and the balance on the request form. Off: none of these, and Max Days per Month applies to everyone. |
 | Max Days per Month | 0 | The most Work From Home working days in a calendar month. 0: no limit. |
 | Days Back Allowed | 30 | How far back an employee can ask for days. HR can ask for any day. 0: no limit. |
 | Escalate After Days | 3 | After this many days in Pending Manager, a request goes to Pending HR. 0: never. |
 
-**An employee's own Work From Home allowance.** On the Employee form (Attendance & Leaves tab, under
+**An employee's own Work From Home allowance** (when Enable Work From Home Balance is on). On the Employee form (Attendance & Leaves tab, under
 Holiday List), tick **Own Work From Home Allowance** and set **Work From Home Days per Month**. That
 employee then has their own number instead of Max Days per Month (0: no limit for them). The app adds
 these two fields on install.
@@ -142,7 +143,8 @@ in the month count as taken, since they use the allowance.
 
 A manager sees only their own direct reports, and needs no HR role for it. HR (HR Manager, HR User,
 System Manager) can pick any **Manager**, Company or Department, or leave Manager empty to see every
-active employee. Open it from the **HR Requests** workspace.
+active employee. Open it from the **HR Requests** workspace. It is off when **Enable Work From Home
+Balance** is unticked in the settings.
 
 ## Permissions
 

@@ -76,3 +76,7 @@ Any day of the month to show.,أي يوم من الشهر المطلوب.
 {0} waiting for approval,{0} بانتظار الاعتماد
 Last: {0} ({1}),الأخير: {0} ({1})
 Tick to give this employee their own Work From Home days per month instead of Max Days per Month in HR Requests Settings.,حدد هذا الخيار لإعطاء هذا الموظف عددًا خاصًا من أيام العمل عن بعد في الشهر بدلًا من الحد الأقصى للأيام في الشهر في إعدادات طلبات الموارد البشرية.
+Enable Work From Home Balance,تفعيل رصيد العمل عن بعد
+Work From Home Balance is turned off in HR Requests Settings.,رصيد العمل عن بعد معطّل في إعدادات طلبات الموارد البشرية.
+Turned Off,معطّل
+"On: employees can have their own allowance (Own Work From Home Allowance on Employee), managers get the Work From Home Balance report, and the request form shows the employee's balance. Off: none of these; Max Days per Month below still applies to everyone.","مفعّل: يمكن أن يكون للموظف رصيد خاص (رصيد خاص للعمل عن بعد في ملف الموظف)، ويظهر للمدير تقرير رصيد العمل عن بعد، ويعرض نموذج الطلب رصيد الموظف. معطّل: لا شيء من ذلك، ويبقى الحد الأقصى للأيام في الشهر أدناه ساريًا على الجميع."

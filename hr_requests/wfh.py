@@ -159,11 +159,21 @@ def mark_due():
 # --- Allowance and balance ------------------------------------------------------------------------
 
 
+def enabled() -> bool:
+	"""Enable Work From Home Balance in HR Requests Settings: own allowances, the report, the form's balance."""
+	return approval.settings().enable_wfh_balance
+
+
 def allowance(employee) -> int | None:
 	"""Work From Home working days the employee may have in a calendar month: their own allowance on
-	Employee when ticked, else Max Days per Month in HR Requests Settings. None: no limit."""
-	own = frappe.db.get_value("Employee", employee, [OWN_ALLOWANCE_FIELD, ALLOWANCE_FIELD], as_dict=True) or {}
-	limit = cint(own.get(ALLOWANCE_FIELD)) if cint(own.get(OWN_ALLOWANCE_FIELD)) else approval.settings().wfh_days_per_month
+	Employee when ticked (and the balance feature is on), else Max Days per Month in HR Requests
+	Settings. None: no limit."""
+	settings = approval.settings()
+	limit = settings.wfh_days_per_month
+	if settings.enable_wfh_balance:
+		own = frappe.db.get_value("Employee", employee, [OWN_ALLOWANCE_FIELD, ALLOWANCE_FIELD], as_dict=True) or {}
+		if cint(own.get(OWN_ALLOWANCE_FIELD)):
+			limit = cint(own.get(ALLOWANCE_FIELD))
 	return max(limit, 0) or None
 
 
@@ -226,7 +236,7 @@ def can_see_balance(employee, user=None) -> bool:
 @frappe.whitelist()
 def get_balance(employee, day=None):
 	"""For the Work From Home Request form. Nothing for a user who may not see it (no error popup on
-	the form)."""
-	if not employee or not can_see_balance(employee):
+	the form), or when the balance feature is off."""
+	if not employee or not enabled() or not can_see_balance(employee):
 		return None
 	return balance(employee, day)

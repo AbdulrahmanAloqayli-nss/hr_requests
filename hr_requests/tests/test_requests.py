@@ -56,7 +56,7 @@ class TestRequests(FrappeTestCase):
 			frappe.db.delete(doctype, {"employee": self.employee})
 		frappe.db.delete("Notification Log", {"for_user": ("in", [EMPLOYEE_USER, MANAGER_USER])})
 		frappe.db.set_single_value(approval.SETTINGS, {"max_overtime_hours": 8, "wfh_days_per_month": 0,
-			"days_back": 30, "escalate_after_days": 3})  # fmt: skip
+			"days_back": 30, "escalate_after_days": 3, "enable_wfh_balance": 1})  # fmt: skip
 
 	def tearDown(self):
 		frappe.set_user("Administrator")
@@ -294,3 +294,15 @@ class TestRequests(FrappeTestCase):
 		self.assertEqual(self.as_user(EMPLOYEE_USER, wfh.get_balance, self.employee).taken, 0)
 		self.assertEqual(self.as_user(MANAGER_USER, wfh.get_balance, self.employee).taken, 0)
 		self.assertIsNone(self.as_user(EMPLOYEE_USER, wfh.get_balance, self.manager))
+
+	def test_balance_feature_can_be_turned_off(self):
+		from hr_requests.hr_requests.report.work_from_home_balance import work_from_home_balance as report
+
+		frappe.db.set_single_value(approval.SETTINGS, {"wfh_days_per_month": 1, "enable_wfh_balance": 0})
+		frappe.db.set_value("Employee", self.employee, {wfh.OWN_ALLOWANCE_FIELD: 1, wfh.ALLOWANCE_FIELD: 5})
+		self.assertEqual(wfh.allowance(self.employee), 1)  # the own allowance is ignored
+		self.assertIsNone(self.as_user(EMPLOYEE_USER, wfh.get_balance, self.employee))
+		with self.assertRaises(frappe.ValidationError):
+			report.execute({"month": today()})
+		frappe.db.set_single_value(approval.SETTINGS, "enable_wfh_balance", 1)
+		self.assertEqual(wfh.allowance(self.employee), 5)
