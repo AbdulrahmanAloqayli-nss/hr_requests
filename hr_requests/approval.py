@@ -53,6 +53,7 @@ def settings():
 	return frappe._dict(
 		max_overtime_hours=number("max_overtime_hours", 8),
 		wfh_days_per_month=number("wfh_days_per_month", 0),
+		enable_wfh_balance=bool(number("enable_wfh_balance", 1)),
 		days_back=number("days_back", 30),
 		escalate_after_days=number("escalate_after_days", 3),
 	)

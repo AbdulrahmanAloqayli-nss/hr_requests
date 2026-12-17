@@ -9,6 +9,7 @@
   "section_break_overtime",
   "max_overtime_hours",
   "section_break_wfh",
+  "enable_wfh_balance",
   "wfh_days_per_month",
   "section_break_rules",
   "days_back",
@@ -33,11 +34,18 @@
    "fieldtype": "Section Break"
   },
   {
+   "fieldname": "enable_wfh_balance",
+   "label": "Enable Work From Home Balance",
+   "fieldtype": "Check",
+   "default": "1",
+   "description": "On: employees can have their own allowance (Own Work From Home Allowance on Employee), managers get the Work From Home Balance report, and the request form shows the employee's balance. Off: none of these; Max Days per Month below still applies to everyone."
+  },
+  {
    "fieldname": "wfh_days_per_month",
    "label": "Max Days per Month",
    "fieldtype": "Int",
    "default": "0",
-   "description": "Working days an employee may work from home in a calendar month, counting requests waiting for a decision. 0: no limit."
+   "description": "Working days an employee may work from home in a calendar month, counting requests waiting for a decision. An employee with Own Work From Home Allowance ticked uses their own number instead. 0: no limit."
   },
   {
    "fieldname": "section_break_rules",
@@ -60,7 +68,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-11 12:00:00.000000",
+ "modified": "2026-12-12 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "HR Requests",
  "name": "HR Requests Settings",
